@@ -910,10 +910,36 @@
   const eventDateInput = document.getElementById('eventDate');
   const finalBookBtn = document.getElementById('finalBookBtn');
 
-  // ========== STATE SAVE/RESTORE (sessionStorage) ==========
-  const STORAGE_KEY = 'b2b_booking_state';
+  // ========== PROFESSIONAL STATE SAVE/RESTORE ==========
+  // Uses localStorage as primary (persists across interruptions/network loss)
+  // and sessionStorage as fallback. State includes program, form data,
+  // booking panel visibility, and scroll position.
+  const STORAGE_KEY = 'b2b_booking_state_v2';
+  const MAX_STATE_AGE = 24 * 60 * 60 * 1000; // 24 hours
+
+  function getStorage() {
+    // Prefer localStorage for resilience; fallback to sessionStorage
+    try {
+      // Test write
+      const testKey = '__b2b_test__';
+      localStorage.setItem(testKey, '1');
+      localStorage.removeItem(testKey);
+      return localStorage;
+    } catch (e) {
+      try {
+        const testKey = '__b2b_test__';
+        sessionStorage.setItem(testKey, '1');
+        sessionStorage.removeItem(testKey);
+        return sessionStorage;
+      } catch (e2) {
+        return null;
+      }
+    }
+  }
 
   function saveBookingState() {
+    const storage = getStorage();
+    if (!storage) return;
     const state = {
       currentProgram: currentProgram,
       currentPrice: currentPrice,
@@ -924,19 +950,30 @@
       bookingPanelActive: bookingPanel.classList.contains('active'),
       bookingTitle: bookingTitle.innerText,
       scrollY: window.scrollY,
-      timestamp: Date.now()
+      timestamp: Date.now(),
+      // capture whether user was mid-booking
+      hasBookingData: !!(customerNameInput.value || customerPhoneInput.value || eventDateInput.value || sessionSelect.value)
     };
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      storage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) {
-      // ignore storage errors (e.g., private mode)
+      // Storage full or blocked — ignore
     }
   }
 
+  function clearBookingState() {
+    const storage = getStorage();
+    if (!storage) return;
+    try { storage.removeItem(STORAGE_KEY); } catch (e) {}
+  }
+
   function restoreBookingState() {
+    const storage = getStorage();
+    if (!storage) return false;
+
     let raw;
     try {
-      raw = sessionStorage.getItem(STORAGE_KEY);
+      raw = storage.getItem(STORAGE_KEY);
     } catch (e) {
       return false;
     }
@@ -949,18 +986,17 @@
       return false;
     }
 
-    // Optional: expire state after e.g. 6 hours to avoid stale restore
-    if (state.timestamp && (Date.now() - state.timestamp > 6 * 60 * 60 * 1000)) {
-      try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    // Expire stale state
+    if (state.timestamp && (Date.now() - state.timestamp > MAX_STATE_AGE)) {
+      clearBookingState();
       return false;
     }
 
-    // Restore program grid visibility & tabs
+    // Restore program
     if (state.currentProgram && sessionData[state.currentProgram]) {
       currentProgram = state.currentProgram;
       currentPrice = state.currentPrice || 30;
 
-      // hide all grids then show correct one
       beginnerGrid.style.display = 'none';
       intermediateGrid.style.display = 'none';
       advancedGrid.style.display = 'none';
@@ -973,13 +1009,11 @@
       };
       if (gridMap[currentProgram]) gridMap[currentProgram].style.display = 'grid';
 
-      // tabs
       document.querySelectorAll('.tab-btn').forEach(tab => {
         if (tab.getAttribute('data-program') === currentProgram) tab.classList.add('active');
         else tab.classList.remove('active');
       });
 
-      // populate session select
       const data = sessionData[currentProgram];
       if (data) {
         bookingTitle.innerText = state.bookingTitle || `📌 ${data.name} - Select a session`;
@@ -991,9 +1025,8 @@
           sessionSelect.appendChild(option);
         });
 
-        // restore selected session if possible
+        // Restore selected session
         if (state.selectedSession) {
-          // check if option exists
           let found = false;
           for (let i = 0; i < sessionSelect.options.length; i++) {
             if (sessionSelect.options[i].value === state.selectedSession) {
@@ -1002,14 +1035,12 @@
               break;
             }
           }
-          if (!found) {
-            sessionSelect.selectedIndex = 0;
-          }
+          if (!found) sessionSelect.selectedIndex = 0;
         } else {
           sessionSelect.selectedIndex = 0;
         }
 
-        // update price from selected option (in case it differs)
+        // Sync price
         const selectedVal = sessionSelect.value;
         if (selectedVal) {
           const pricePart = selectedVal.split('|')[1];
@@ -1019,30 +1050,42 @@
         }
         totalAmountSpan.innerText = `K${currentPrice}`;
 
-        // restore fields
+        // Restore form fields
         if (state.customerName) customerNameInput.value = state.customerName;
         if (state.customerPhone) customerPhoneInput.value = state.customerPhone;
         if (state.selectedDate) eventDateInput.value = state.selectedDate;
 
-        // show booking panel if it was active
+        // Show booking panel if previously active
         if (state.bookingPanelActive) {
           bookingPanel.classList.add('active');
         }
       }
     }
 
-    // Restore scroll position after layout is settled
+    // Restore scroll position with retries to handle layout shifts
     if (state.scrollY && !isNaN(state.scrollY)) {
-      // small delay to allow layout
-      setTimeout(() => {
-        window.scrollTo({ top: state.scrollY, behavior: 'auto' });
-      }, 50);
+      const targetScroll = state.scrollY;
+      let attempts = 0;
+      const maxAttempts = 10;
+
+      function tryScroll() {
+        window.scrollTo({ top: targetScroll, behavior: 'auto' });
+        attempts++;
+        // Check if we are close enough (within 5px) or out of attempts
+        if (attempts < maxAttempts && Math.abs(window.scrollY - targetScroll) > 5) {
+          // The page may still be settling (fonts/images). Retry.
+          setTimeout(tryScroll, 80);
+        }
+      }
+      // Initial delay to let DOM settle
+      setTimeout(tryScroll, 120);
     }
 
     return true;
   }
 
-  // Patch switchProgram to save state
+  // ========== PROGRAM SWITCHING & SESSION SELECTION ==========
+
   function switchProgram(program) {
     currentProgram = program;
     beginnerGrid.style.display = 'none';
@@ -1098,11 +1141,17 @@
     saveBookingState();
   });
 
+  // Save on every meaningful input
   customerNameInput.addEventListener('input', saveBookingState);
   customerPhoneInput.addEventListener('input', saveBookingState);
   eventDateInput.addEventListener('input', saveBookingState);
   eventDateInput.addEventListener('change', saveBookingState);
 
+  // Also save on any input/change within booking panel (delegation)
+  bookingPanel.addEventListener('input', saveBookingState);
+  bookingPanel.addEventListener('change', saveBookingState);
+
+  // ========== PAYMENT BUTTON ==========
   finalBookBtn.addEventListener('click', (e) => {
     e.preventDefault();
     const name = customerNameInput.value.trim();
@@ -1122,6 +1171,9 @@
       platform = parts[2] || 'General';
     }
     
+    // Save state before leaving so it can be restored if user comes back
+    saveBookingState();
+
     const params = new URLSearchParams();
     params.append('item', itemName);
     params.append('amount', currentPrice);
@@ -1136,7 +1188,7 @@
   });
 
   // ========== WHATSAPP SUBMISSION ==========
-  const whatsappNumber = "+260771196634"; // recipient number with country code, no spaces
+  const whatsappNumber = "+260771196634";
 
   function buildWhatsAppMessage() {
     const name = customerNameInput.value.trim();
@@ -1152,8 +1204,7 @@
       platform = parts[2] || 'General';
     }
 
-    const message = 
-`*New Booking Request - Border2Business Sourcing Academy*
+    return `*New Booking Request - Border2Business Sourcing Academy*
 
 👤 *Full name:* ${name || 'Not provided'}
 📱 *WhatsApp number:* ${phone || 'Not provided'}
@@ -1165,12 +1216,9 @@
 📚 *Program type:* ${currentProgram}
 
 Sent from website booking form.`;
-
-    return message;
   }
 
   document.getElementById('sendWhatsAppBtn').addEventListener('click', function() {
-    // Basic validation
     const name = customerNameInput.value.trim();
     const phone = customerPhoneInput.value.trim();
     const selectedDate = eventDateInput.value;
@@ -1179,36 +1227,67 @@ Sent from website booking form.`;
     if (!phone) { alert('Please enter your WhatsApp number.'); return; }
     if (!selectedDate) { alert('Please select a preferred date & time.'); return; }
 
-    // Save state right before leaving so return restores it
+    // Critical: save the exact state before leaving for WhatsApp
     saveBookingState();
 
     const message = buildWhatsAppMessage();
     const encodedMessage = encodeURIComponent(message);
     const whatsappUrl = `https://wa.me/${whatsappNumber.replace(/\D/g, '')}?text=${encodedMessage}`;
     
-    // Open WhatsApp in a new tab
     window.open(whatsappUrl, '_blank');
   });
 
-  // ========== RESTORE STATE ON LOAD ==========
-  // Run after all event listeners and initial slider setup.
-  (function initRestore() {
-    // Wait a tick so flatpickr has attached
-    setTimeout(() => {
-      const restored = restoreBookingState();
-      // If restored, re-sync price display and make sure flatpickr reflects the value
-      if (restored) {
-        // flatpickr instance reads input value automatically; force update if exists
-        const fp = eventDateInput._flatpickr;
-        if (fp && eventDateInput.value) {
-          try { fp.setDate(eventDateInput.value, false); } catch (e) {}
-        }
+  // ========== RESTORE ON LOAD ==========
+  // Wait for DOM + flatpickr + slider to be ready
+  function attemptRestore() {
+    const restored = restoreBookingState();
+    if (restored) {
+      // Sync flatpickr display with restored value
+      const fp = eventDateInput._flatpickr;
+      if (fp && eventDateInput.value) {
+        try { fp.setDate(eventDateInput.value, false); } catch (e) {}
       }
-    }, 100);
-  })();
+    }
+  }
 
-  // Also save state before the page unloads (e.g. user navigates away)
+  // Multiple restore attempts at different timings to handle slow loading
+  // and layout shifts (images, fonts, slider).
+  document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(attemptRestore, 50);
+    setTimeout(attemptRestore, 300);
+    setTimeout(attemptRestore, 800);
+  });
+
+  // Also restore on page show (back/forward cache, e.g., returning from WhatsApp)
+  window.addEventListener('pageshow', (event) => {
+    // If page was restored from bfcache, attempt restore
+    if (event.persisted) {
+      setTimeout(attemptRestore, 50);
+    }
+  });
+
+  // Save state before page unloads (covers navigation away, refresh, close)
   window.addEventListener('beforeunload', saveBookingState);
+  window.addEventListener('pagehide', saveBookingState);
+  // Also save periodically while user is on the page (every 2s if booking panel is active)
+  setInterval(() => {
+    if (bookingPanel.classList.contains('active')) {
+      saveBookingState();
+    }
+  }, 2000);
+
+  // ========== OPTIONAL: CLEAR STATE AFTER SUCCESSFUL PAYMENT ==========
+  // If user returns to this page with a query param ?booking=success,
+  // clear the saved state. This prevents stale restore after completion.
+  // You can add this to your wallet.html success redirect if desired.
+  (function checkPaymentSuccess() {
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('booking') === 'success' || urlParams.get('payment') === 'success') {
+        clearBookingState();
+      }
+    } catch (e) {}
+  })();
 </script>
 </body>
 </html>
