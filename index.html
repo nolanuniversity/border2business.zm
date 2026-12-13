@@ -10,6 +10,27 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
   <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
   <style>
+    /* =========================================
+       BRAND COLORS EXTRACTED FROM LOGO
+       Deep Forest Green: #043d24
+       Vibrant Orange:    #f28c00
+       Crisp White:       #ffffff
+       ========================================= */
+
+    :root {
+      --b2b-green: #043d24;
+      --b2b-green-light: #0a5c38;
+      --b2b-orange: #f28c00;
+      --b2b-orange-hover: #d97d00;
+      --b2b-white: #ffffff;
+      --b2b-bg: #f4f7f6; /* Subtle greenish-grey background */
+      --b2b-text-dark: #1a2e24;
+      --b2b-text-muted: #5b6e8c;
+      --b2b-border: #e2e8f0;
+      --b2b-card-bg: #ffffff;
+      --b2b-price-bg: #fff7e6; /* Light orange tint */
+    }
+
     * {
       margin: 0;
       padding: 0;
@@ -18,8 +39,8 @@
 
     body {
       font-family: 'Inter', sans-serif;
-      background: #f0f4f8;
-      color: #0a2540;
+      background: var(--b2b-bg);
+      color: var(--b2b-text-dark);
       line-height: 1.5;
     }
 
@@ -31,10 +52,10 @@
 
     /* Header / Hero - School Style */
     .hero {
-      background: linear-gradient(135deg, #0a2540 0%, #1e4a6e 100%);
-      color: white;
+      background: linear-gradient(135deg, var(--b2b-green) 0%, var(--b2b-green-light) 100%);
+      color: var(--b2b-white);
       padding: 56px 0 64px;
-      border-bottom: 5px solid #f5a623;
+      border-bottom: 5px solid var(--b2b-orange);
     }
 
     .logo {
@@ -45,8 +66,8 @@
     }
 
     .logo-icon {
-      background: #f5a623;
-      color: #0a2540;
+      background: var(--b2b-orange);
+      color: var(--b2b-green);
       width: 48px;
       height: 48px;
       border-radius: 14px;
@@ -63,7 +84,7 @@
     }
 
     .logo-text span {
-      color: #f5a623;
+      color: var(--b2b-orange);
     }
 
     .hero h1 {
@@ -80,18 +101,19 @@
     }
 
     .school-badge {
-      background: rgba(245, 166, 35, 0.2);
+      background: rgba(242, 140, 0, 0.2);
       display: inline-block;
       padding: 6px 16px;
       border-radius: 40px;
       font-size: 0.8rem;
       font-weight: 600;
       margin-bottom: 24px;
+      color: var(--b2b-orange);
     }
 
     /* Slideshow Section */
     .slideshow-section {
-      background: #ffffff;
+      background: var(--b2b-white);
       padding: 48px 0;
       margin: 0 auto;
       border-radius: 0;
@@ -102,12 +124,12 @@
       font-size: 1.8rem;
       font-weight: 800;
       margin-bottom: 12px;
-      color: #0a2540;
+      color: var(--b2b-green);
     }
 
     .section-subtitle {
       text-align: center;
-      color: #5b6e8c;
+      color: var(--b2b-text-muted);
       margin-bottom: 40px;
       font-size: 1rem;
     }
@@ -147,8 +169,8 @@
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
-      background: #0a2540;
-      color: white;
+      background: var(--b2b-green);
+      color: var(--b2b-white);
       border: none;
       width: 48px;
       height: 48px;
@@ -161,7 +183,8 @@
     }
 
     .slider-btn:hover {
-      background: #f5a623;
+      background: var(--b2b-orange);
+      color: var(--b2b-green);
     }
 
     .slider-btn.prev {
@@ -191,7 +214,7 @@
     }
 
     .dot.active {
-      background: #f5a623;
+      background: var(--b2b-orange);
       width: 24px;
       border-radius: 10px;
     }
@@ -201,16 +224,19 @@
       text-align: center;
       margin-top: 16px;
       font-size: 0.8rem;
-      color: #5b6e8c;
+      color: var(--b2b-text-muted);
     }
 
     /* Platform Tabs */
     .platform-showcase {
-      background: white;
+      background: var(--b2b-white);
       border-radius: 24px;
       padding: 28px;
       margin: 48px 0 32px;
       box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+    }
+    .platform-showcase h3 {
+      color: var(--b2b-green);
     }
     .platform-grid {
       display: grid;
@@ -228,16 +254,17 @@
     }
     .platform-card i {
       font-size: 2rem;
-      color: #f5a623;
+      color: var(--b2b-orange);
       margin-bottom: 12px;
     }
     .platform-card h4 {
       font-weight: 800;
       margin-bottom: 6px;
+      color: var(--b2b-green);
     }
     .platform-card p {
       font-size: 0.75rem;
-      color: #5b6e8c;
+      color: var(--b2b-text-muted);
     }
 
     /* Program Tabs */
@@ -246,7 +273,7 @@
       flex-wrap: wrap;
       gap: 12px;
       margin: 32px 0 24px;
-      border-bottom: 2px solid #e2e8f0;
+      border-bottom: 2px solid var(--b2b-border);
       padding-bottom: 8px;
     }
     .tab-btn {
@@ -262,11 +289,11 @@
       font-family: 'Inter', sans-serif;
     }
     .tab-btn.active {
-      background: #0a2540;
-      color: white;
+      background: var(--b2b-green);
+      color: var(--b2b-white);
     }
     .tab-btn:hover:not(.active) {
-      background: #e2e8f0;
+      background: var(--b2b-border);
     }
 
     /* Programs Grid */
@@ -277,35 +304,36 @@
       margin: 32px 0 48px;
     }
     .program-card {
-      background: white;
+      background: var(--b2b-card-bg);
       border-radius: 28px;
       overflow: hidden;
       box-shadow: 0 12px 30px rgba(0,0,0,0.08);
       transition: transform 0.2s;
-      border: 1px solid #eef2f8;
+      border: 1px solid var(--b2b-border);
     }
     .program-card:hover {
       transform: translateY(-6px);
     }
     .card-header {
       padding: 24px 24px 16px;
-      background: #ffffff;
-      border-bottom: 3px solid #f5a623;
+      background: var(--b2b-white);
+      border-bottom: 3px solid var(--b2b-orange);
     }
     .card-header h3 {
       font-size: 1.6rem;
       font-weight: 800;
+      color: var(--b2b-green);
     }
     .card-price {
       font-size: 1.8rem;
       font-weight: 800;
-      color: #0a2540;
+      color: var(--b2b-green);
       margin: 12px 0 4px;
     }
     .card-price small {
       font-size: 0.8rem;
       font-weight: 500;
-      color: #5b6e8c;
+      color: var(--b2b-text-muted);
     }
     .card-body {
       padding: 24px;
@@ -323,7 +351,7 @@
       font-size: 0.85rem;
     }
     .session-list li i {
-      color: #f5a623;
+      color: var(--b2b-orange);
       width: 20px;
     }
     .platform-tags {
@@ -338,12 +366,12 @@
       border-radius: 20px;
       font-size: 0.7rem;
       font-weight: 600;
-      color: #0a2540;
+      color: var(--b2b-green);
     }
     .btn-outline {
       background: transparent;
-      border: 2px solid #0a2540;
-      color: #0a2540;
+      border: 2px solid var(--b2b-green);
+      color: var(--b2b-green);
       width: 100%;
       padding: 12px;
       border-radius: 60px;
@@ -354,17 +382,17 @@
       font-family: 'Inter', sans-serif;
     }
     .btn-outline:hover {
-      background: #0a2540;
-      color: white;
+      background: var(--b2b-green);
+      color: var(--b2b-white);
     }
 
     /* Booking Panel */
     .booking-panel {
-      background: white;
+      background: var(--b2b-white);
       border-radius: 32px;
       margin: 32px 0 48px;
       box-shadow: 0 20px 35px -12px rgba(0,0,0,0.1);
-      border: 1px solid #eef2f8;
+      border: 1px solid var(--b2b-border);
       display: none;
     }
     .booking-panel.active {
@@ -377,6 +405,7 @@
     .booking-header h2 {
       font-size: 1.6rem;
       font-weight: 700;
+      color: var(--b2b-green);
     }
     .booking-body {
       padding: 28px 32px;
@@ -401,26 +430,42 @@
     .form-group select, .form-group input {
       width: 100%;
       padding: 14px 16px;
-      border: 1.5px solid #e2e8f0;
+      border: 1.5px solid var(--b2b-border);
       border-radius: 20px;
       font-family: 'Inter', sans-serif;
       background: white;
+      color: var(--b2b-text-dark);
+    }
+    .form-group select:focus, .form-group input:focus {
+      outline: none;
+      border-color: var(--b2b-orange);
+      box-shadow: 0 0 0 3px rgba(242, 140, 0, 0.2);
     }
     .flatpickr-input {
       cursor: pointer;
     }
     .price-summary {
-      background: #fef9e6;
+      background: var(--b2b-price-bg);
       border-radius: 20px;
       padding: 18px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin: 24px 0;
+      border: 1px solid rgba(242, 140, 0, 0.2);
+    }
+    .price-summary span:first-child {
+      color: var(--b2b-green);
+      font-weight: 600;
+    }
+    .price-summary .price-amount {
+      color: var(--b2b-green);
+      font-weight: 800;
+      font-size: 1.2rem;
     }
     .btn-book {
-      background: #0a2540;
-      color: white;
+      background: var(--b2b-green);
+      color: var(--b2b-white);
       width: 100%;
       padding: 16px;
       font-weight: 800;
@@ -431,8 +476,8 @@
       transition: 0.2s;
     }
     .btn-book:hover {
-      background: #f5a623;
-      color: #0a2540;
+      background: var(--b2b-orange);
+      color: var(--b2b-green);
     }
     /* WhatsApp submission button style */
     .btn-whatsapp {
@@ -459,19 +504,24 @@
       font-size: 0.75rem;
       text-align: center;
       margin-top: 16px;
-      color: #5b6e8c;
+      color: var(--b2b-text-muted);
     }
     .ref-card {
-      background: white;
+      background: var(--b2b-white);
       border-radius: 28px;
       padding: 28px;
       margin: 32px 0;
+      border: 1px solid var(--b2b-border);
+    }
+    .ref-card h3 {
+      color: var(--b2b-green);
     }
     footer {
-      background: #0a2540;
+      background: var(--b2b-green);
       color: #94a3b8;
       padding: 40px 0;
       text-align: center;
+      border-top: 5px solid var(--b2b-orange);
     }
     @media (max-width: 700px) {
       .form-row { grid-template-columns: 1fr; }
@@ -674,9 +724,9 @@
     </div>
   </div>
 
-  <div style="background:#fef9e6; border-radius:28px; padding:32px; text-align:center; margin:32px 0;">
-    <i class="fas fa-shield-alt" style="color:#f5a623; font-size:2rem;"></i>
-    <h3 style="margin-top:8px;">100% risk-free coaching</h3>
+  <div style="background:var(--b2b-price-bg); border-radius:28px; padding:32px; text-align:center; margin:32px 0; border: 1px solid rgba(242, 140, 0, 0.2);">
+    <i class="fas fa-shield-alt" style="color:var(--b2b-orange); font-size:2rem;"></i>
+    <h3 style="margin-top:8px; color: var(--b2b-green);">100% risk-free coaching</h3>
     <p>If you don't learn something valuable in your first session, we'll refund you. No questions.</p>
   </div>
 </div>
@@ -911,16 +961,11 @@
   const finalBookBtn = document.getElementById('finalBookBtn');
 
   // ========== PROFESSIONAL STATE SAVE/RESTORE ==========
-  // Uses localStorage as primary (persists across interruptions/network loss)
-  // and sessionStorage as fallback. State includes program, form data,
-  // booking panel visibility, and scroll position.
   const STORAGE_KEY = 'b2b_booking_state_v2';
   const MAX_STATE_AGE = 24 * 60 * 60 * 1000; // 24 hours
 
   function getStorage() {
-    // Prefer localStorage for resilience; fallback to sessionStorage
     try {
-      // Test write
       const testKey = '__b2b_test__';
       localStorage.setItem(testKey, '1');
       localStorage.removeItem(testKey);
@@ -951,14 +996,11 @@
       bookingTitle: bookingTitle.innerText,
       scrollY: window.scrollY,
       timestamp: Date.now(),
-      // capture whether user was mid-booking
       hasBookingData: !!(customerNameInput.value || customerPhoneInput.value || eventDateInput.value || sessionSelect.value)
     };
     try {
       storage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {
-      // Storage full or blocked — ignore
-    }
+    } catch (e) {}
   }
 
   function clearBookingState() {
@@ -986,13 +1028,11 @@
       return false;
     }
 
-    // Expire stale state
     if (state.timestamp && (Date.now() - state.timestamp > MAX_STATE_AGE)) {
       clearBookingState();
       return false;
     }
 
-    // Restore program
     if (state.currentProgram && sessionData[state.currentProgram]) {
       currentProgram = state.currentProgram;
       currentPrice = state.currentPrice || 30;
@@ -1025,7 +1065,6 @@
           sessionSelect.appendChild(option);
         });
 
-        // Restore selected session
         if (state.selectedSession) {
           let found = false;
           for (let i = 0; i < sessionSelect.options.length; i++) {
@@ -1040,7 +1079,6 @@
           sessionSelect.selectedIndex = 0;
         }
 
-        // Sync price
         const selectedVal = sessionSelect.value;
         if (selectedVal) {
           const pricePart = selectedVal.split('|')[1];
@@ -1050,19 +1088,16 @@
         }
         totalAmountSpan.innerText = `K${currentPrice}`;
 
-        // Restore form fields
         if (state.customerName) customerNameInput.value = state.customerName;
         if (state.customerPhone) customerPhoneInput.value = state.customerPhone;
         if (state.selectedDate) eventDateInput.value = state.selectedDate;
 
-        // Show booking panel if previously active
         if (state.bookingPanelActive) {
           bookingPanel.classList.add('active');
         }
       }
     }
 
-    // Restore scroll position with retries to handle layout shifts
     if (state.scrollY && !isNaN(state.scrollY)) {
       const targetScroll = state.scrollY;
       let attempts = 0;
@@ -1071,13 +1106,10 @@
       function tryScroll() {
         window.scrollTo({ top: targetScroll, behavior: 'auto' });
         attempts++;
-        // Check if we are close enough (within 5px) or out of attempts
         if (attempts < maxAttempts && Math.abs(window.scrollY - targetScroll) > 5) {
-          // The page may still be settling (fonts/images). Retry.
           setTimeout(tryScroll, 80);
         }
       }
-      // Initial delay to let DOM settle
       setTimeout(tryScroll, 120);
     }
 
@@ -1141,13 +1173,11 @@
     saveBookingState();
   });
 
-  // Save on every meaningful input
   customerNameInput.addEventListener('input', saveBookingState);
   customerPhoneInput.addEventListener('input', saveBookingState);
   eventDateInput.addEventListener('input', saveBookingState);
   eventDateInput.addEventListener('change', saveBookingState);
 
-  // Also save on any input/change within booking panel (delegation)
   bookingPanel.addEventListener('input', saveBookingState);
   bookingPanel.addEventListener('change', saveBookingState);
 
@@ -1171,7 +1201,6 @@
       platform = parts[2] || 'General';
     }
     
-    // Save state before leaving so it can be restored if user comes back
     saveBookingState();
 
     const params = new URLSearchParams();
@@ -1227,7 +1256,6 @@ Sent from website booking form.`;
     if (!phone) { alert('Please enter your WhatsApp number.'); return; }
     if (!selectedDate) { alert('Please select a preferred date & time.'); return; }
 
-    // Critical: save the exact state before leaving for WhatsApp
     saveBookingState();
 
     const message = buildWhatsAppMessage();
@@ -1238,11 +1266,9 @@ Sent from website booking form.`;
   });
 
   // ========== RESTORE ON LOAD ==========
-  // Wait for DOM + flatpickr + slider to be ready
   function attemptRestore() {
     const restored = restoreBookingState();
     if (restored) {
-      // Sync flatpickr display with restored value
       const fp = eventDateInput._flatpickr;
       if (fp && eventDateInput.value) {
         try { fp.setDate(eventDateInput.value, false); } catch (e) {}
@@ -1250,36 +1276,26 @@ Sent from website booking form.`;
     }
   }
 
-  // Multiple restore attempts at different timings to handle slow loading
-  // and layout shifts (images, fonts, slider).
   document.addEventListener('DOMContentLoaded', () => {
     setTimeout(attemptRestore, 50);
     setTimeout(attemptRestore, 300);
     setTimeout(attemptRestore, 800);
   });
 
-  // Also restore on page show (back/forward cache, e.g., returning from WhatsApp)
   window.addEventListener('pageshow', (event) => {
-    // If page was restored from bfcache, attempt restore
     if (event.persisted) {
       setTimeout(attemptRestore, 50);
     }
   });
 
-  // Save state before page unloads (covers navigation away, refresh, close)
   window.addEventListener('beforeunload', saveBookingState);
   window.addEventListener('pagehide', saveBookingState);
-  // Also save periodically while user is on the page (every 2s if booking panel is active)
   setInterval(() => {
     if (bookingPanel.classList.contains('active')) {
       saveBookingState();
     }
   }, 2000);
 
-  // ========== OPTIONAL: CLEAR STATE AFTER SUCCESSFUL PAYMENT ==========
-  // If user returns to this page with a query param ?booking=success,
-  // clear the saved state. This prevents stale restore after completion.
-  // You can add this to your wallet.html success redirect if desired.
   (function checkPaymentSuccess() {
     try {
       const urlParams = new URLSearchParams(window.location.search);
